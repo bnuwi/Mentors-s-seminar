@@ -1,0 +1,13 @@
+# Поломка 2 из 3: опечатка в selector (calc-ap)
+apiVersion: v1
+kind: Service
+metadata:
+  name: calc-service
+  namespace: demo
+spec:
+  type: ClusterIP
+  selector:
+    app: calc-app                       # было calc-ap — ни один под не подходил
+  ports:
+    - port: 80
+      targetPort: 5000

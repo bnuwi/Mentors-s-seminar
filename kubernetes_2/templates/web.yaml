@@ -1,0 +1,47 @@
+# ============================================================
+# Задание 15. Второе приложение — nginx (Deployment + Service)
+# ============================================================
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: web
+  namespace: demo
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web                       # отличается от calc-app — сервисы не смешаются
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27
+          ports:
+            - containerPort: 80
+
+---
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: web-service
+  namespace: demo
+
+spec:
+  type: ClusterIP
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80
+
+# ------------------------------------------------------------
+#   kubectl apply -f web.yaml
+#   kubectl apply -f ingress-multi.yaml
+# ------------------------------------------------------------

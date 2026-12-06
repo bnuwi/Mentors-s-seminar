@@ -1,0 +1,80 @@
+# ============================================================
+# Задание 17. Финальный челлендж — всё с нуля в namespace final
+# ------------------------------------------------------------
+# Namespace + ConfigMap + Deployment + Service + Ingress (final.local)
+#   kubectl apply -f final.yaml
+#   curl http://final.local/config   -> "app_name": "calc-final"
+# ============================================================
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: final
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: calc-config
+  namespace: final
+data:
+  APP_NAME: "calc-final"
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: calc-app
+  namespace: final
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: calc-app
+  template:
+    metadata:
+      labels:
+        app: calc-app
+    spec:
+      containers:
+        - name: calc-app
+          image: calc-app:v2
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: calc-config
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: calc-service
+  namespace: final
+spec:
+  type: ClusterIP
+  selector:
+    app: calc-app
+  ports:
+    - port: 80
+      targetPort: 5000
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: calc-ingress
+  namespace: final
+spec:
+  rules:
+    - host: final.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: calc-service
+                port:
+                  number: 80
