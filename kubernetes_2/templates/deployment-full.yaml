@@ -1,0 +1,60 @@
+# ============================================================
+# Задание 7, шаг 4. Deployment — ConfigMap + Secret одновременно
+# ------------------------------------------------------------
+# Здесь подключено всё сразу:
+#   envFrom  — все ключи ConfigMap calc-config (APP_NAME, CALC_PRECISION)
+#   env      — отдельные ключи Secret db-credentials (DB_USER, DB_PASSWORD)
+#   volumes  — ConfigMap calc-file-config файлом в /etc/calc (задание 5)
+# Если имя переменной есть и в envFrom, и в env, побеждает env.
+# ============================================================
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: calc-app
+  namespace: demo
+
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: calc-app
+  template:
+    metadata:
+      labels:
+        app: calc-app
+    spec:
+      containers:
+        - name: calc-app
+          image: calc-app:v2
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: calc-config
+          env:
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: db-credentials
+                  key: username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-credentials
+                  key: password
+          volumeMounts:
+            - name: config-volume
+              mountPath: /etc/calc
+              readOnly: true
+      volumes:
+        - name: config-volume
+          configMap:
+            name: calc-file-config
+
+# ------------------------------------------------------------
+#   kubectl apply -f deployment-full.yaml
+#   curl http://localhost:5000/config   (через port-forward)
+# ------------------------------------------------------------

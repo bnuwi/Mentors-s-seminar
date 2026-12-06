@@ -1,0 +1,39 @@
+# ============================================================
+# Домашнее задание к заданию 7
+# ============================================================
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: calc-app
+  namespace: demo
+
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: calc-app
+
+  template:
+    metadata:
+      labels:
+        app: calc-app
+    spec:
+      containers:
+        - name: calc-app
+          image: calc-app:v1
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000
+          resources:
+            requests: {cpu: 100m, memory: 64Mi}
+            limits:   {cpu: 200m, memory: 128Mi}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3

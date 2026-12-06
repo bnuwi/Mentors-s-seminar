@@ -1,0 +1,54 @@
+# Инцидент, часть 2 из 2. Deployment - ИСПРАВЛЕННАЯ версия.
+# Три независимые поломки помечены комментариями:
+#   1. requests.cpu 1500m  - планирование (Pending / Insufficient cpu)
+#   2. readiness port 8080 - нет endpoints, трафик никуда не идёт
+#   3. liveness /healthz   - 404, вечные рестарты и CrashLoopBackOff
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: calc-app
+  namespace: demo
+
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: calc-app
+  template:
+    metadata:
+      labels:
+        app: calc-app
+    spec:
+      containers:
+        - name: calc-app
+          image: calc-app:v3
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000
+          env:
+            - name: APP_VERSION
+              value: "1"
+
+          resources:
+            requests:
+              cpu: "100m"             # ПОЛОМКА 1: было "1500m" - бронь в сотни раз больше реального потребления
+              memory: "64Mi"
+            limits:
+              cpu: "500m"             # было "2"
+              memory: "128Mi"
+
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 5000              # ПОЛОМКА 2: было 8080 - там никто не слушает
+            periodSeconds: 5
+
+          livenessProbe:
+            httpGet:
+              path: /health           # ПОЛОМКА 3: было /healthz - 404 → вечные рестарты
+              port: 5000
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
