@@ -1,0 +1,27 @@
+# ============================================================
+# Шаблон к заданию 1. Посторонний под для проверок сети
+# ------------------------------------------------------------
+# "Чужой" под в том же namespace: из него пробуем достучаться
+# до calc-app и calc-audit. Образ curlimages/curl — маленький,
+# внутри только curl и shell.
+# ============================================================
+
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: tester
+  namespace: demo
+  labels:
+    app: tester                   # tester
+
+spec:
+  containers:
+    - name: curl
+      image: curlimages/curl:8.10.1   # curlimages/curl:8.10.1
+      command: ["sleep", "infinity"]
+
+# ------------------------------------------------------------
+#   kubectl apply -f tester-pod.yaml
+#   kubectl exec -it tester -n demo -- sh
+# ------------------------------------------------------------

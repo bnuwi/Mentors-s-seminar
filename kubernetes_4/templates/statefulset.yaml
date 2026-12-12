@@ -1,0 +1,51 @@
+# ============================================================
+# Шаблон к заданию 9. StatefulSet + volumeClaimTemplates
+# ------------------------------------------------------------
+# Поды получают стабильные имена calc-0, calc-1, calc-2 и
+# стартуют по очереди. volumeClaimTemplates — шаблон PVC:
+# каждому поду создаётся свой диск data-calc-N.
+# ============================================================
+
+apiVersion: apps/v1
+kind: StatefulSet
+
+metadata:
+  name: calc                     # calc — имена подов будут calc-0, calc-1...
+  namespace: demo
+
+spec:
+  serviceName: calc-headless     # calc-headless — headless Service из задания 9
+  replicas: 3                    # 3
+  selector:
+    matchLabels:
+      app: calc
+  template:
+    metadata:
+      labels:
+        app: calc
+    spec:
+      containers:
+        - name: calc-app
+          image: calc-app:v4              # calc-app:v4
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000
+          volumeMounts:
+            - name: data
+              mountPath: /data             # /data
+
+  volumeClaimTemplates:
+    - metadata:
+        name: data                      # data — как в volumeMounts
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 100Mi               # 100Mi
+
+# ------------------------------------------------------------
+#   kubectl apply -f statefulset.yaml
+#   kubectl get pods -n demo -w      # старт по очереди: 0, 1, 2
+#   kubectl get pvc -n demo          # data-calc-0, data-calc-1, ...
+# ------------------------------------------------------------

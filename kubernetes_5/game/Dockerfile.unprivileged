@@ -1,0 +1,11 @@
+# Задание 13. Игровой образ для restricted: nginx не от root.
+# nginx-unprivileged работает от uid 101 и слушает 8080
+# (непривилегированный пользователь не может открыть порт < 1024).
+#   docker build -t game-2048:v2 \
+#     -f Dockerfile.unprivileged /home/vikuxa/k8s-block5-students/app/game
+
+FROM nginxinc/nginx-unprivileged:1.27-alpine
+
+COPY 2048/ /usr/share/nginx/html/
+
+EXPOSE 8080

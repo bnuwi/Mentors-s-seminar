@@ -1,0 +1,116 @@
+# ============================================================
+# Задание 13. Финальный челлендж - «безопасная игровая зона»
+# ------------------------------------------------------------
+# Namespace games под тем же стандартом, что и demo:
+#   1. сеть   - default-deny ingress+egress, входящие только к игре
+#               на её порт, исходящие запрещены полностью (даже DNS);
+#   2. API    - токен ServiceAccount поду игры не монтируется;
+#   3. под    - enforce=restricted, игра от uid 101 (образ game-2048:v2
+#               на nginx-unprivileged, см. ../game/Dockerfile.unprivileged).
+# Порт: снаружи по-прежнему 80 (Service), внутри пода 8080 -
+# непривилегированный процесс не может слушать порт < 1024.
+#   kubectl apply -f games-secure.yaml
+# ============================================================
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: games
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: games
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-game-http
+  namespace: games
+spec:
+  podSelector:
+    matchLabels:
+      app: game-2048
+  policyTypes:
+    - Ingress
+  ingress:
+    - ports:
+        - port: 8080          
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: game-2048
+  namespace: games
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: game-2048
+  template:
+    metadata:
+      labels:
+        app: game-2048
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: game
+          image: game-2048:v2
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8080
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp               
+              mountPath: /tmp
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: "10m"
+              memory: "16Mi"
+            limits:
+              memory: "64Mi"
+      volumes:
+        - name: tmp
+          emptyDir: {}
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: game-2048
+  namespace: games
+spec:
+  type: NodePort
+  selector:
+    app: game-2048
+  ports:
+    - port: 80
+      targetPort: 8080

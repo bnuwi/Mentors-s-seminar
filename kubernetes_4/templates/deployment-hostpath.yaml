@@ -1,0 +1,43 @@
+# ============================================================
+# Шаблон к заданию 3. Deployment v4 + том hostPath
+# ------------------------------------------------------------
+# hostPath монтирует каталог УЗЛА в под. Данные переживают под,
+# но привязаны к конкретной машине кластера.
+# ============================================================
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: calc-app
+  namespace: demo
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: calc-app
+  template:
+    metadata:
+      labels:
+        app: calc-app
+    spec:
+      containers:
+        - name: calc-app
+          image: calc-app:v4
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          hostPath:
+            path: /mnt/data                 # /mnt/data
+            type: DirectoryOrCreate         # DirectoryOrCreate
+
+# ------------------------------------------------------------
+#   kubectl apply -f deployment-hostpath.yaml
+#   minikube ssh -- sudo ls -la /mnt/data
+# ------------------------------------------------------------

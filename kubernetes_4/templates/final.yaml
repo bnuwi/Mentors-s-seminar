@@ -1,0 +1,80 @@
+# ============================================================
+# Задание 12. Финальный челлендж - «надёжный калькулятор»
+# ------------------------------------------------------------
+# Namespace + headless Service + StatefulSet (2 реплики, свой PVC
+# на 100Mi у каждого пода, класс standard, liveness/readiness).
+#   kubectl apply -f final.yaml
+#   kubectl get pods,pvc -n demo
+# ============================================================
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: calc-headless
+  namespace: demo
+spec:
+  clusterIP: None
+  selector:
+    app: calc
+  ports:
+    - port: 80
+      targetPort: 5000
+
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: calc
+  namespace: demo
+spec:
+  serviceName: calc-headless
+  replicas: 2
+  selector:
+    matchLabels:
+      app: calc
+  template:
+    metadata:
+      labels:
+        app: calc
+    spec:
+      containers:
+        - name: calc-app
+          image: calc-app:v4
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000
+          env:
+            - name: DATA_DIR          # явно: приложение пишет туда же, куда смонтирован том
+              value: /data
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 5
+
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        storageClassName: standard
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 100Mi

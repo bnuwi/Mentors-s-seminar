@@ -1,0 +1,37 @@
+# ============================================================
+# Шаблон к заданию 5. Игровой сервер 2048: Deployment
+# ------------------------------------------------------------
+# Образ game-2048:v1 собирается в задании 5 из nginx + статики
+# игры (app/game/Dockerfile). Игра — публичный сервис: снаружи
+# на него заходят все, поэтому важно, что ДО audit он достучаться
+# не может (проверим в задании).
+# ============================================================
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: game-2048
+  namespace: games
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: game-2048
+  template:
+    metadata:
+      labels:
+        app: game-2048
+    spec:
+      containers:
+        - name: game
+          image: game-2048:v1             # game-2048:v1
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 80          # 80
+
+# ------------------------------------------------------------
+#   kubectl apply -f game-deployment.yaml
+#   kubectl get pods -n games
+# ------------------------------------------------------------

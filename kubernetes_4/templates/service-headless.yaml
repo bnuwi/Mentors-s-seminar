@@ -1,0 +1,27 @@
+# ============================================================
+# Шаблон к заданию 9. Headless Service для StatefulSet
+# ------------------------------------------------------------
+# clusterIP: None — сервис без единого IP: DNS отдаёт адреса
+# самих подов. Так реплики находят друг друга по имени:
+# calc-0.calc-headless.demo.svc.cluster.local
+# ============================================================
+
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: calc-headless            # calc-headless
+  namespace: demo
+
+spec:
+  clusterIP: None                 # None — ключевое слово, в кавычках не нужно
+  selector:
+    app: calc                     # calc
+  ports:
+    - port: 80
+      targetPort: 5000
+
+# ------------------------------------------------------------
+#   kubectl apply -f service-headless.yaml
+#   kubectl get svc -n demo    # CLUSTER-IP = None
+# ------------------------------------------------------------

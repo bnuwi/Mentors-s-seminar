@@ -1,0 +1,66 @@
+# ============================================================
+# Шаблон к заданию 10. Калькулятор с securityContext
+# ------------------------------------------------------------
+# Закрываем под по максимуму:
+#   runAsNonRoot + runAsUser — процесс не root;
+#   readOnlyRootFilesystem — корневая ФС только для чтения,
+#     поэтому история пишется в emptyDir, примонтированный в /data;
+#   allowPrivilegeEscalation: false — нельзя стать root обратно;
+#   capabilities drop ALL — без linux-capabilities;
+#   seccompProfile RuntimeDefault — фильтр системных вызовов.
+# fsGroup нужен, чтобы emptyDir был доступен на запись uid 1000.
+# ============================================================
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: calc-app
+  namespace: demo
+
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: calc
+  template:
+    metadata:
+      labels:
+        app: calc
+    spec:
+      automountServiceAccountToken: false   # из задания 9: иначе токен возвращается
+      securityContext:
+        runAsNonRoot: true                    # true
+        runAsUser: 1000                       # 1000
+        runAsGroup: 1000
+        fsGroup: 1000                         # 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: calc-app
+          image: calc-app:v5
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000
+          env:
+            - name: DATA_DIR
+              value: /data
+            - name: AUDIT_URL
+              value: "http://calc-audit:5000/record"
+          securityContext:
+            readOnlyRootFilesystem: true             # true
+            allowPrivilegeEscalation: false          # false
+            capabilities:
+              drop:
+                - ALL                                 # ALL
+          volumeMounts:
+            - name: data
+              mountPath: /data                       # /data
+      volumes:
+        - name: data
+          emptyDir: {}
+
+# ------------------------------------------------------------
+#   kubectl apply -f deployment-secure.yaml
+#   kubectl exec deploy/calc-app -n demo -- id     # uid=1000
+# ------------------------------------------------------------

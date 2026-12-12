@@ -1,0 +1,28 @@
+# ============================================================
+# Инцидент (задание 12). Файл 1 из 3: политика доступа к audit - ИСПРАВЛЕНО
+# ------------------------------------------------------------
+# Преподаватель применяет этот каталог целиком:
+#   kubectl apply -f templates/broken/
+# Студентам содержимое файлов заранее не показываем.
+# ============================================================
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+
+metadata:
+  name: allow-audit-from-calc
+  namespace: demo
+
+spec:
+  podSelector:
+    matchLabels:
+      app: calc-audit
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: calc                 # ПОЛОМКА (сеть): было calc-app - у подов калькулятора метка app: calc
+      ports:
+        - port: 5000
