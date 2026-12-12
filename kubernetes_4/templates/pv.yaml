@@ -1,0 +1,27 @@
+# ============================================================
+# Шаблон к заданию 4. PersistentVolume — «железо» (роль админа)
+# ------------------------------------------------------------
+# PV — кластерный ресурс: БЕЗ namespace. Описывает реальное
+# хранилище. Reclaim policy Retain: после удаления PVC данные
+# и PV остаются.
+# ============================================================
+
+apiVersion: v1
+kind: PersistentVolume
+
+metadata:
+  name: calc-pv                  # calc-pv
+
+spec:
+  capacity:
+    storage: 1Gi                 # 1Gi
+  accessModes:
+    - ReadWriteOnce               # ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain   # Retain
+  hostPath:
+    path: /mnt/pv-data            # /mnt/pv-data
+
+# ------------------------------------------------------------
+#   kubectl apply -f pv.yaml
+#   kubectl get pv
+# ------------------------------------------------------------

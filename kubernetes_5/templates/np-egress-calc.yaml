@@ -1,0 +1,49 @@
+# ============================================================
+# Шаблон к заданию 6. Egress: калькулятору — только DNS и audit
+# ------------------------------------------------------------
+# Исходящий трафик подов calc: разрешаем ровно то, что нужно
+# для работы, — резолв имён (kube-dns, порт 53) и отправку
+# записей в audit (порт 5000). Всё остальное (интернет,
+# другие namespace) — запрещено.
+#
+# Пустой namespaceSelector {} в правиле DNS означает "любой
+# namespace" — так мы разрешаем kube-dns в kube-system, не
+# перечисляя его имя.
+# ============================================================
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+
+metadata:
+  name: calc-egress
+  namespace: demo
+
+spec:
+  podSelector:
+    matchLabels:
+      app: calc
+  policyTypes:
+    - Egress                                   # Egress
+  egress:
+    # DNS: имена сервисов должны продолжать резолвиться
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - port: 53                              # 53
+          protocol: UDP
+        - port: 53                              # 53
+          protocol: TCP
+    # audit-сервис в этом же namespace
+    - to:
+        - podSelector:
+            matchLabels:
+              app: calc-audit               # calc-audit
+      ports:
+        - port: 5000                            # 5000
+
+# ------------------------------------------------------------
+#   kubectl apply -f np-egress-calc.yaml
+#   kubectl exec deploy/calc-app -n demo -- python -c \
+#     "import urllib.request; urllib.request.urlopen('https://example.com', timeout=3)"
+#   # должен быть ТАЙМАУТ
+# ------------------------------------------------------------

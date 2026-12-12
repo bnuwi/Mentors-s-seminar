@@ -1,0 +1,27 @@
+# ============================================================
+# Шаблон к заданию 4. PersistentVolumeClaim — заявка (роль разработчика)
+# ------------------------------------------------------------
+# PVC живёт в namespace. Kubernetes ищет PV, подходящий по
+# размеру и accessModes, и связывает их (Bound).
+# ============================================================
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+
+metadata:
+  name: data-pvc                 # data-pvc
+  namespace: demo
+
+spec:
+  storageClassName: ""
+  accessModes:
+    - ReadWriteOnce               # ReadWriteOnce — как у PV
+  resources:
+    requests:
+      storage: 1Gi               # 1Gi — не больше, чем есть у PV
+
+# ------------------------------------------------------------
+#   kubectl apply -f pvc.yaml
+#   kubectl get pvc -n demo     # статус Bound?
+#   kubectl get pv              # CLAIM-колонка
+# ------------------------------------------------------------

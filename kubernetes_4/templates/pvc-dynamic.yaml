@@ -1,0 +1,26 @@
+# ============================================================
+# Шаблон к заданию 6. PVC с динамическим провижинированием
+# ------------------------------------------------------------
+# Без storageClassName: сработает StorageClass по умолчанию
+# (standard в minikube) и создаст PV автоматически.
+# ============================================================
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+
+metadata:
+  name: data-dynamic             # data-dynamic
+  namespace: demo
+
+spec:
+  accessModes:
+    - ReadWriteOnce               # ReadWriteOnce
+  resources:
+    requests:
+      storage: 100Mi             # 100Mi
+
+# ------------------------------------------------------------
+#   kubectl apply -f pvc-dynamic.yaml
+#   kubectl get pvc -n demo     # Bound сразу?
+#   kubectl get pv              # появился новый PV?
+# ------------------------------------------------------------

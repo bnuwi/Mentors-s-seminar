@@ -1,0 +1,36 @@
+# ============================================================
+# Шаблон к заданию 2. Audit-сервис: Deployment
+# ------------------------------------------------------------
+# Внутренний сервис: принимает строки журнала от калькулятора
+# (POST /record) и считает их (GET /count). Снаружи не нужен,
+# поэтому expose — только ClusterIP (см. audit-service.yaml).
+# ============================================================
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: calc-audit
+  namespace: demo
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: calc-audit
+  template:
+    metadata:
+      labels:
+        app: calc-audit
+    spec:
+      containers:
+        - name: audit
+          image: calc-audit:v1            # calc-audit:v1
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000        # 5000
+
+# ------------------------------------------------------------
+#   kubectl apply -f audit-deployment.yaml
+#   kubectl get pods -n demo -l app=calc-audit
+# ------------------------------------------------------------

@@ -1,0 +1,28 @@
+# ============================================================
+# Шаблон к заданиям 7–8. Под с ServiceAccount для опытов с API
+# ------------------------------------------------------------
+# Из этого пода ходим в API-сервер токеном учётки reader.
+# serviceAccountName — ключевое поле: без него под получает
+# учётку default, у которой прав нет.
+# ============================================================
+
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: api-explorer
+  namespace: demo
+  labels:
+    app: api-explorer
+
+spec:
+  serviceAccountName: reader                   # reader
+  containers:
+    - name: curl
+      image: curlimages/curl:8.10.1
+      command: ["sleep", "infinity"]
+
+# ------------------------------------------------------------
+#   kubectl apply -f api-explorer.yaml
+#   kubectl exec -it api-explorer -n demo -- sh
+# ------------------------------------------------------------

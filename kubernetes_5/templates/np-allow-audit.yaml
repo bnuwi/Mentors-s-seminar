@@ -1,0 +1,34 @@
+# ============================================================
+# Шаблон к заданию 4. Audit: принимать только от калькулятора
+# ------------------------------------------------------------
+# Главная политика блока. ingress.from с podSelector — "только
+# от подов с меткой app: calc В ЭТОМ ЖЕ namespace". Посторонний
+# под (tester, взломанная игра) до audit не достучится.
+# ============================================================
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+
+metadata:
+  name: allow-audit-from-calc
+  namespace: demo
+
+spec:
+  podSelector:
+    matchLabels:
+      app: calc-audit                          # calc-audit
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: calc                        # calc
+      ports:
+        - port: 5000                            # 5000
+
+# ------------------------------------------------------------
+#   kubectl apply -f np-allow-audit.yaml
+#   kubectl exec tester -n demo -- curl -m 3 http://calc-audit:5000/count
+#   # должен быть ТАЙМАУТ
+# ------------------------------------------------------------

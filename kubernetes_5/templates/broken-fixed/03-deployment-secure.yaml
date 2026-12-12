@@ -1,0 +1,56 @@
+# ============================================================
+# Инцидент (задание 12). Файл 3 из 3: Deployment калькулятора - ИСПРАВЛЕНО
+# (namespace demo уже переведён на enforce=restricted)
+# ПОЛОМКА (допуск подов): не было securityContext, который требует
+# restricted - ReplicaSet получал forbidden и не создавал поды.
+# Заодно: readOnlyRootFilesystem без тома для /data ронял /calc (500).
+# ============================================================
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: calc-app
+  namespace: demo
+
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: calc
+  template:
+    metadata:
+      labels:
+        app: calc
+    spec:
+      automountServiceAccountToken: false
+      securityContext:                      # добавлено: требования restricted
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: calc-app
+          image: calc-app:v5
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000
+          env:
+            - name: DATA_DIR
+              value: /data
+            - name: AUDIT_URL
+              value: "http://calc-audit:5000/record"
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false   # добавлено
+            capabilities:                     # добавлено
+              drop:
+                - ALL
+          volumeMounts:                       # добавлено: запись истории при read-only ФС
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          emptyDir: {}

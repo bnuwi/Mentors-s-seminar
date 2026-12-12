@@ -1,0 +1,27 @@
+# ============================================================
+# Шаблон к заданию 2. Калькулятор: Service
+# ------------------------------------------------------------
+# Фронт нашей двухзвенки: сюда ходят пользователи (port-forward
+# или ingress из блока 2). Калькулятор сам ходит в calc-audit.
+# ============================================================
+
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: calc-app
+  namespace: demo
+
+spec:
+  type: ClusterIP
+  selector:
+    app: calc                     # calc
+  ports:
+    - port: 80
+      targetPort: 5000            # 5000
+
+# ------------------------------------------------------------
+#   kubectl apply -f service.yaml
+#   kubectl port-forward svc/calc-app 5000:80 -n demo &
+#   curl "http://localhost:5000/calc?op=add&a=2&b=3"
+# ------------------------------------------------------------

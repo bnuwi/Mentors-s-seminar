@@ -1,0 +1,42 @@
+# ============================================================
+# Шаблон к заданию 2. Калькулятор v5: Deployment
+# ------------------------------------------------------------
+# v5 шлёт копию каждой записи в audit-сервис. Адрес audit
+# передаётся через env AUDIT_URL — сервисное имя резолвится
+# через DNS кластера (блок 2).
+# ============================================================
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: calc-app
+  namespace: demo
+
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: calc
+  template:
+    metadata:
+      labels:
+        app: calc
+    spec:
+      automountServiceAccountToken: false   # задание 9: API калькулятору не нужен
+      containers:
+        - name: calc-app
+          image: calc-app:v5              # calc-app:v5
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000
+          env:
+            - name: DATA_DIR
+              value: /data
+            - name: AUDIT_URL
+              value: "http://calc-audit:5000/record"
+
+# ------------------------------------------------------------
+#   kubectl apply -f deployment-v5.yaml
+#   kubectl get pods -n demo
+# ------------------------------------------------------------

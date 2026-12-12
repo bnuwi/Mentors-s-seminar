@@ -1,0 +1,41 @@
+# Инцидент, часть 2 из 2. StatefulSet - ИСПРАВЛЕННАЯ версия.
+# Поломки 1 (заявка) и 3 (монтирование) - здесь, поломка 2 (объект) - в 01-service.yaml.
+
+apiVersion: apps/v1
+kind: StatefulSet
+
+metadata:
+  name: calc
+  namespace: demo
+
+spec:
+  serviceName: calc-headless
+  replicas: 2
+  selector:
+    matchLabels:
+      app: calc
+  template:
+    metadata:
+      labels:
+        app: calc
+    spec:
+      containers:
+        - name: calc-app
+          image: calc-app:v4
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000
+          volumeMounts:
+            - name: data
+              mountPath: /data         # ПОЛОМКА 3: было /var/data - а приложение пишет в DATA_DIR=/data
+
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        storageClassName: standard     # ПОЛОМКА 1: было fast-ssd - такого StorageClass нет, PVC вечно Pending
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 100Mi

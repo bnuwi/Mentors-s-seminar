@@ -1,0 +1,16 @@
+# Инцидент, часть 1 из 2. Headless Service - ИСПРАВЛЕННАЯ версия (поломка 2).
+
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: calc-headless
+  namespace: demo
+
+spec:
+  clusterIP: None
+  selector:
+    app: calc                    # ПОЛОМКА 2: было calc-app - а у подов StatefulSet метка app: calc
+  ports:
+    - port: 80
+      targetPort: 5000

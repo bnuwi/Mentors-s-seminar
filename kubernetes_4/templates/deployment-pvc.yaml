@@ -1,0 +1,43 @@
+# ============================================================
+# Шаблон к заданию 4. Deployment v4 + том из PVC
+# ------------------------------------------------------------
+# Под монтирует не PV напрямую, а PVC по имени. PVC и под
+# должны быть в одном namespace.
+# В задании 7: claimName -> data-dynamic, replicas -> 2.
+# ============================================================
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: calc-app
+  namespace: demo
+
+spec:
+  replicas: 2                 # задание 4: 1, задание 7: 2
+  selector:
+    matchLabels:
+      app: calc-app
+  template:
+    metadata:
+      labels:
+        app: calc-app
+    spec:
+      containers:
+        - name: calc-app
+          image: calc-app:v4
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: data-dynamic          # задание 4: data-pvc, задание 7: data-dynamic
+
+# ------------------------------------------------------------
+#   kubectl apply -f deployment-pvc.yaml
+#   curl "http://localhost:5000/calc?op=sub&a=10&b=3"
+# ------------------------------------------------------------

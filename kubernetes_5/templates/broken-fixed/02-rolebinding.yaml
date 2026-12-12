@@ -1,0 +1,20 @@
+# ============================================================
+# Инцидент (задание 12). Файл 2 из 3: привязка роли - ИСПРАВЛЕНО
+# ============================================================
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+
+metadata:
+  name: reader-binding
+  namespace: demo
+
+subjects:
+  - kind: ServiceAccount
+    name: reader
+    namespace: demo                # ПОЛОМКА (права API): было kube-system - роль выдавалась несуществующей учётке
+
+roleRef:
+  kind: Role
+  name: pod-reader
+  apiGroup: rbac.authorization.k8s.io

@@ -1,0 +1,43 @@
+# ============================================================
+# Шаблон к заданию 2. Deployment v4 + том emptyDir
+# ------------------------------------------------------------
+# emptyDir создаётся вместе с подом и умирает вместе с ним.
+# Рестарт КОНТЕЙНЕРА (crash) том переживает — он привязан к поду.
+# ============================================================
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: calc-app
+  namespace: demo
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: calc-app
+  template:
+    metadata:
+      labels:
+        app: calc-app
+    spec:
+      containers:
+        - name: calc-app
+          image: calc-app:v4
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000
+          volumeMounts:
+            - name: data                     # data
+              mountPath: /data               # /data
+      volumes:
+        - name: data                         # то же, что выше: data
+          # раскомментируйте тип тома (пустой каталог на время жизни пода):
+          emptyDir: {}
+
+# ------------------------------------------------------------
+#   kubectl apply -f deployment-emptydir.yaml
+#   curl http://localhost:5000/crash     # рестарт контейнера
+#   kubectl delete pod -l app=calc-app -n demo   # удаление пода
+# ------------------------------------------------------------
