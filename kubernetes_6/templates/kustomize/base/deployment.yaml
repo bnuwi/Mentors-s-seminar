@@ -1,0 +1,35 @@
+# ============================================================
+# Шаблон к заданию 8. Kustomize: base/deployment.yaml
+# ------------------------------------------------------------
+# База — обычные манифесты, БЕЗ шаблонных вставок. Никаких
+# {{ }}: kustomize не шаблонизирует, а накладывает патчи.
+# ============================================================
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: calc-app
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: calc
+  template:
+    metadata:
+      labels:
+        app: calc
+    spec:
+      containers:
+        - name: calc-app
+          image: calc-app:v6
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000
+          env:
+            - name: APP_VERSION
+              value: "6.0"
+          envFrom:
+            - configMapRef:
+                name: calc-config   # суффикс-хэш добавит kustomize

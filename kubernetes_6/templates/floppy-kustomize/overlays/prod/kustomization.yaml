@@ -1,0 +1,10 @@
+resources: [../../base]
+namespace: games
+namePrefix: overlay-
+replicas:
+  - name: floppy
+    count: 2
+labels:
+  - pairs:
+      app: overlay-floppy
+    includeSelectors: true

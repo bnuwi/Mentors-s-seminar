@@ -1,0 +1,5 @@
+NAME       	NAMESPACE	REVISION	UPDATED                                	STATUS  	CHART             	APP VERSION
+floppy-prod	games    	1       	2026-12-12 16:59:48.383686561 +0300 MSK	deployed	floppy-0.1.0      	1.0        
+floppy-test	games    	1       	2026-12-12 16:59:48.058917138 +0300 MSK	deployed	floppy-0.1.0      	1.0        
+hextris    	games    	1       	2026-12-12 16:59:47.724723656 +0300 MSK	deployed	browser-game-0.1.0	1.0        
+lab6-2048  	games    	1       	2026-12-12 16:59:47.39627227 +0300 MSK 	deployed	browser-game-0.1.0	1.0        

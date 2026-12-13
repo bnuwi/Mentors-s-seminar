@@ -1,0 +1,15 @@
+# ============================================================
+# Шаблон к заданию 6. Скелет чарта игры: templates/service.yaml
+# ============================================================
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  type: {{ .Values.service.type }}
+  selector:
+    app: {{ .Release.Name }}
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: 8080

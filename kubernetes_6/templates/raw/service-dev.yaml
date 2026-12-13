@@ -1,0 +1,18 @@
+# ============================================================
+# Шаблон к заданию 1. «Голый» манифест: Service для DEV
+# ============================================================
+
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: calc-app
+  namespace: demo-dev
+
+spec:
+  type: ClusterIP
+  selector:
+    app: calc
+  ports:
+    - port: 80
+      targetPort: 5000

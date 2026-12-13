@@ -1,0 +1,82 @@
+release "hextris" uninstalled
+NAME       	NAMESPACE	REVISION	UPDATED                                	STATUS  	CHART             	APP VERSION
+floppy-prod	games    	1       	2026-12-12 16:59:48.383686561 +0300 MSK	deployed	floppy-0.1.0      	1.0        
+floppy-test	games    	1       	2026-12-12 16:59:48.058917138 +0300 MSK	deployed	floppy-0.1.0      	1.0        
+lab6-2048  	games    	1       	2026-12-12 16:59:47.39627227 +0300 MSK 	deployed	browser-game-0.1.0	1.0        
+Release "lab6-2048" has been upgraded. Happy Helming!
+NAME: lab6-2048
+LAST DEPLOYED: Sat Dec 12 17:02:21 2026
+NAMESPACE: games
+STATUS: deployed
+REVISION: 2
+TEST SUITE: None
+NAME                         READY   STATUS              RESTARTS   AGE
+lab6-2048-545c757d7-9kmdl    1/1     Running             0          2m36s
+lab6-2048-749d4bdfb8-zflsh   0/1     ErrImageNeverPull   0          2s
+Rollback was a success! Happy Helming!
+deployment "lab6-2048" successfully rolled out
+REVISION	UPDATED                 	STATUS    	CHART             	APP VERSION	DESCRIPTION     
+1       	Sat Dec 12 16:59:47 2026	superseded	browser-game-0.1.0	1.0        	Install complete
+2       	Sat Dec 12 17:02:21 2026	superseded	browser-game-0.1.0	1.0        	Upgrade complete
+3       	Sat Dec 12 17:02:23 2026	deployed  	browser-game-0.1.0	1.0        	Rollback to 1   
+Release "lab6-2048" has been upgraded. Happy Helming!
+NAME: lab6-2048
+LAST DEPLOYED: Sat Dec 12 17:02:26 2026
+NAMESPACE: games
+STATUS: deployed
+REVISION: 4
+TEST SUITE: None
+NAME                         READY   STATUS              RESTARTS   AGE
+lab6-2048-545c757d7-9kmdl    1/1     Running             0          2m41s
+lab6-2048-749d4bdfb8-t5rh5   0/1     ErrImageNeverPull   0          2s
+deployment.apps/lab6-2048 rolled back
+deployment "lab6-2048" successfully rolled out
+REVISION	UPDATED                 	STATUS    	CHART             	APP VERSION	DESCRIPTION     
+1       	Sat Dec 12 16:59:47 2026	superseded	browser-game-0.1.0	1.0        	Install complete
+2       	Sat Dec 12 17:02:21 2026	superseded	browser-game-0.1.0	1.0        	Upgrade complete
+3       	Sat Dec 12 17:02:23 2026	superseded	browser-game-0.1.0	1.0        	Rollback to 1   
+4       	Sat Dec 12 17:02:26 2026	deployed  	browser-game-0.1.0	1.0        	Upgrade complete
+Rollback was a success! Happy Helming!
+service/overlay-floppy created
+deployment.apps/overlay-floppy created
+Waiting for deployment "overlay-floppy" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "overlay-floppy" rollout to finish: 1 of 2 updated replicas are available...
+deployment "overlay-floppy" successfully rolled out
+Release "floppy-prod" has been upgraded. Happy Helming!
+NAME: floppy-prod
+LAST DEPLOYED: Sat Dec 12 17:02:30 2026
+NAMESPACE: games
+STATUS: deployed
+REVISION: 2
+TEST SUITE: None
+REVISION	UPDATED                 	STATUS    	CHART       	APP VERSION	DESCRIPTION     
+1       	Sat Dec 12 16:59:48 2026	superseded	floppy-0.1.0	1.0        	Install complete
+2       	Sat Dec 12 17:02:30 2026	deployed  	floppy-0.1.1	1.1        	Upgrade complete
+Rollback was a success! Happy Helming!
+REVISION	UPDATED                 	STATUS    	CHART       	APP VERSION	DESCRIPTION     
+1       	Sat Dec 12 16:59:48 2026	superseded	floppy-0.1.0	1.0        	Install complete
+2       	Sat Dec 12 17:02:30 2026	superseded	floppy-0.1.1	1.1        	Upgrade complete
+3       	Sat Dec 12 17:02:32 2026	deployed  	floppy-0.1.0	1.0        	Rollback to 1   
+NAME       	NAMESPACE	REVISION	UPDATED                                	STATUS  	CHART             	APP VERSION
+floppy-prod	games    	3       	2026-12-12 17:02:32.451254282 +0300 MSK	deployed	floppy-0.1.0      	1.0        
+floppy-test	games    	1       	2026-12-12 16:59:48.058917138 +0300 MSK	deployed	floppy-0.1.0      	1.0        
+lab6-2048  	games    	5       	2026-12-12 17:02:29.045580278 +0300 MSK	deployed	browser-game-0.1.0	1.0        
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/floppy-prod      2/2     2            2           2m46s
+deployment.apps/floppy-test      1/1     1            1           2m46s
+deployment.apps/game-2048        1/1     1            1           5d22h
+deployment.apps/lab6-2048        1/1     1            1           2m47s
+deployment.apps/overlay-floppy   2/2     2            2           5s
+
+NAME                     TYPE       CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+service/floppy-prod      NodePort   10.106.214.105   <none>        80:31704/TCP   2m46s
+service/floppy-test      NodePort   10.108.43.224    <none>        80:32301/TCP   2m46s
+service/game-2048        NodePort   10.105.239.22    <none>        80:32240/TCP   5d22h
+service/lab6-2048        NodePort   10.103.200.2     <none>        80:31814/TCP   2m47s
+service/overlay-floppy   NodePort   10.97.4.208      <none>        80:30243/TCP   5s
+      <title>Floppy Bird</title>
+      <meta property="og:title" content="Floppy Bird"/>
+      <title>Floppy Bird</title>
+      <meta property="og:title" content="Floppy Bird"/>
+      <title>Floppy Bird</title>
+      <meta property="og:title" content="Floppy Bird"/>

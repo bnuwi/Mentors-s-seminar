@@ -1,0 +1,12 @@
+# ============================================================
+# Шаблон к заданию 9. Kustomize: overlays/prod/patch-replicas.yaml
+# ============================================================
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: calc-app
+
+spec:
+  replicas: 3

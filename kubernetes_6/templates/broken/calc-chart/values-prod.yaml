@@ -1,0 +1,13 @@
+replicaCount: 3
+env: prod
+image:
+  repository: calc-app
+  tag: v6
+  pullPolicy: Never
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 5000
+persistence:
+  enabled: true
+  size: 100Mi

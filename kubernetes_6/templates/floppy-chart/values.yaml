@@ -1,0 +1,8 @@
+replicaCount: 1
+image:
+  repository: game-floppy
+  tag: v1
+  pullPolicy: Never
+service:
+  type: NodePort
+  port: 80

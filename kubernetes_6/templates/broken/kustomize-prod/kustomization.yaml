@@ -1,0 +1,24 @@
+# ============================================================
+# Инцидент (задание 11). Файл 3 из 3: overlay для прода
+# ------------------------------------------------------------
+# Студенты запускают:
+#   kubectl kustomize templates/broken/kustomize-prod
+# и получают ошибку — дальше ищут сами.
+# ============================================================
+
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: demo-prod
+namePrefix: prod-
+
+resources:
+  - ../../kustomize/base
+
+patches:
+  - path: patch-replicas.yaml
+
+configMapGenerator:
+  - name: calc-config
+    literals:
+      - APP_ENV=prod
