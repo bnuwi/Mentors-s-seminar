@@ -1,0 +1,27 @@
+# ============================================================
+# Шаблон к заданию 9. Kustomize: overlays/prod/kustomization.yaml
+# ------------------------------------------------------------
+# Prod: 3 реплики, другой namespace, образ с явным тегом,
+# свой ConfigMap.
+# ============================================================
+
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: demo-prod
+namePrefix: prod-
+
+resources:
+  - ../../base
+
+patches:
+  - path: patch-replicas.yaml
+
+images:
+  - name: calc-app              # имя из base
+    newTag: v6
+
+configMapGenerator:
+  - name: calc-config
+    literals:
+      - APP_ENV=prod

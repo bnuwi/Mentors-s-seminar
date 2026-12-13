@@ -1,0 +1,15 @@
+# ============================================================
+# Шаблон к заданию 9. Kustomize: overlays/dev/patch-replicas.yaml
+# ------------------------------------------------------------
+# Strategic merge patch: kustomize найдёт Deployment calc-app
+# и подменит указанные поля.
+# ============================================================
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: calc-app                # имя ДО префикса (из base)
+
+spec:
+  replicas: 1

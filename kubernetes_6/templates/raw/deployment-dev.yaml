@@ -1,0 +1,39 @@
+# ============================================================
+# Шаблон к заданию 1. «Голый» манифест: калькулятор в DEV
+# ------------------------------------------------------------
+# Никакой магии: обычный Deployment. В задании 1 вы сделаете
+# из него prod-копию руками — и почувствуете, зачем нужны
+# пакетные менеджеры.
+# ============================================================
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: calc-app
+  namespace: demo-dev
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: calc
+  template:
+    metadata:
+      labels:
+        app: calc
+    spec:
+      containers:
+        - name: calc-app
+          image: calc-app:v6
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000
+              name: http
+          env:
+            - name: DATA_DIR
+              value: /data
+            - name: APP_ENV
+              value: "dev"
+            - name: APP_VERSION
+              value: "6.0"

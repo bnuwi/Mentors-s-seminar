@@ -1,0 +1,8 @@
+replicaCount: 1
+env: dev
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 5000
+persistence:
+  enabled: false

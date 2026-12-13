@@ -1,0 +1,12 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: lab6-games-http
+  namespace: games
+spec:
+  podSelector:
+    matchExpressions:
+    - {key: app, operator: In, values: [lab6-2048, hextris, floppy-test, floppy-prod, overlay-floppy]}
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{port: 8080, protocol: TCP}]

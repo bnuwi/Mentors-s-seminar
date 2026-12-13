@@ -1,0 +1,23 @@
+# ============================================================
+# Шаблон к заданию 9. Kustomize: overlays/dev/kustomization.yaml
+# ------------------------------------------------------------
+# Overlay: берёт base и добавляет «окружение» — namespace,
+# префикс имён, патч с числом реплик, ConfigMap из генератора.
+# ============================================================
+
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: demo-dev
+namePrefix: dev-
+
+resources:
+  - ../../base
+
+patches:
+  - path: patch-replicas.yaml
+
+configMapGenerator:
+  - name: calc-config
+    literals:
+      - APP_ENV=dev

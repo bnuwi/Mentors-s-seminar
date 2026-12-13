@@ -1,0 +1,59 @@
+# ============================================================
+# Шаблон к заданию 6. Скелет чарта игры: templates/deployment.yaml
+# ------------------------------------------------------------
+# Имя объектов — имя РЕЛИЗА (.Release.Name): тогда два релиза
+# одного чарта не конфликтуют. Общих helpers тут нет — чарт
+# сознательно минимальный.
+# ============================================================
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  replicas: {{ .Values.replicaCount | default 1 }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
+        app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: game
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              cat >/tmp/nginx.conf <<'CONF'
+              pid /tmp/nginx.pid;
+              events {}
+              http {
+                include /etc/nginx/mime.types;
+                client_body_temp_path /tmp/client;
+                proxy_temp_path /tmp/proxy;
+                fastcgi_temp_path /tmp/fastcgi;
+                scgi_temp_path /tmp/scgi;
+                uwsgi_temp_path /tmp/uwsgi;
+                server { listen 8080; root /usr/share/nginx/html; }
+              }
+              CONF
+              exec nginx -c /tmp/nginx.conf -g 'daemon off;'
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet: {path: /, port: 8080}
+            periodSeconds: 2

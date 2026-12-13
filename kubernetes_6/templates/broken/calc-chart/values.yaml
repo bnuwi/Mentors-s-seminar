@@ -1,0 +1,18 @@
+replicaCount: 1
+
+image:
+  repository: calc-app
+  tag: ""                          # пусто = Chart.AppVersion
+  pullPolicy: Never                # образы собираем локально
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 5000
+
+env: dev
+
+# История вычислений: emptyDir (по умолчанию) или настоящий PVC
+persistence:
+  enabled: false
+  size: 100Mi

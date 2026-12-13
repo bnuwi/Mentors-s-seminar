@@ -1,0 +1,155 @@
+==> Linting calc-chart
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+==> Linting calc-chart
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+<   APP_ENV: "dev"
+>   APP_ENV: "prod"
+> kind: PersistentVolumeClaim
+<   replicas: 1
+>   replicas: 3
+<           emptyDir: {}
+==> Linting calc-chart
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+  replicas: три
+service/calc-app created (dry run)
+deployment.apps/calc-app created (dry run)
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/managed-by: kustomize
+  name: calc-app
+spec:
+  ports:
+  - port: 80
+    targetPort: 5000
+configmap/dev-calc-config-6m894k5c89 created
+service/dev-calc-app created
+deployment.apps/dev-calc-app created
+configmap/prod-calc-config-t28bd96kb5 created
+service/prod-calc-app created
+deployment.apps/prod-calc-app created
+3c3
+<   APP_ENV: dev
+---
+>   APP_ENV: prod
+6,7c6,7
+<   name: dev-calc-config-6m894k5c89
+<   namespace: demo-dev
+---
+>   name: prod-calc-config-t28bd96kb5
+>   namespace: demo-prod
+14,15c14,15
+<   name: dev-calc-app
+<   namespace: demo-dev
+---
+>   name: prod-calc-app
+>   namespace: demo-prod
+29,30c29,30
+<   name: dev-calc-app
+<   namespace: demo-dev
+---
+>   name: prod-calc-app
+>   namespace: demo-prod
+32c32
+<   replicas: 1
+---
+>   replicas: 3
+47c47
+<             name: dev-calc-config-6m894k5c89
+Waiting for deployment "prod-calc-app" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "prod-calc-app" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "prod-calc-app" rollout to finish: 2 of 3 updated replicas are available...
+deployment "prod-calc-app" successfully rolled out
+{"env":"prod","hostname":"prod-calc-app-699468c6d5-hjsvz","version":"6.0"}
+NAME                          DATA   AGE
+calc-prod-calc                3      2m
+kube-root-ca.crt              1      3m33s
+prod-calc-config-t28bd96kb5   1      2s
+-  replicas: 3
++  replicas: 5
+       {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/managed-by":"kustomize"},"name":"prod-calc-app","namespace":"demo-prod"},"spec":{"replicas":3,"selector":{"matchLabels":{"app":"calc"}},"template":{"metadata":{"labels":{"app":"calc"}},"spec":{"containers":[{"env":[{"name":"APP_VERSION","value":"6.0"}],"envFrom":[{"configMapRef":{"name":"prod-calc-config-t28bd96kb5"}}],"image":"calc-app:v6","imagePullPolicy":"Never","name":"calc-app","ports":[{"containerPort":5000}]}]}}}}
+-            name: prod-calc-config-t28bd96kb5
++            name: prod-calc-config-6875htfff5
+diff -u -N /tmp/LIVE-4146991178/v1.ConfigMap.demo-prod.prod-calc-config-6875htfff5 /tmp/MERGED-52908996/v1.ConfigMap.demo-prod.prod-calc-config-6875htfff5
+--- /tmp/LIVE-4146991178/v1.ConfigMap.demo-prod.prod-calc-config-6875htfff5	2026-12-12 17:03:21.200936868 +0300
++++ /tmp/MERGED-52908996/v1.ConfigMap.demo-prod.prod-calc-config-6875htfff5	2026-12-12 17:03:21.200936868 +0300
++  APP_ENV: production
++  name: prod-calc-config-6875htfff5
+configmap/prod-calc-config-6875htfff5 created
+service/prod-calc-app unchanged
+deployment.apps/prod-calc-app configured
+Waiting for deployment "prod-calc-app" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "prod-calc-app" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "prod-calc-app" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "prod-calc-app" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "prod-calc-app" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "prod-calc-app" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "prod-calc-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "prod-calc-app" rollout to finish: 1 old replicas are pending termination...
+deployment "prod-calc-app" successfully rolled out
+{"env":"production","hostname":"prod-calc-app-d75999f99-f2fsq","version":"6.0"}
+NAME                          DATA   AGE
+calc-prod-calc                3      2m4s
+kube-root-ca.crt              1      3m37s
+prod-calc-config-6875htfff5   1      3s
+prod-calc-config-t28bd96kb5   1      6s
+configmap/prod-calc-config-t28bd96kb5 unchanged
+service/prod-calc-app unchanged
+deployment.apps/prod-calc-app configured
+Waiting for deployment "prod-calc-app" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "prod-calc-app" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "prod-calc-app" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "prod-calc-app" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "prod-calc-app" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "prod-calc-app" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "prod-calc-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "prod-calc-app" rollout to finish: 1 old replicas are pending termination...
+deployment "prod-calc-app" successfully rolled out
+{"env":"prod","hostname":"prod-calc-app-699468c6d5-26lln","version":"6.0"}
+Error: parse error at (calc/templates/deployment.yaml:21): unexpected "}" in operand
+
+Use --debug flag to render out invalid YAML
+error: accumulating resources: accumulation err='accumulating resources from '../base': evalsymlink failure on '/home/vikuxa/Mentors-s-seminar/kubernetes_6/templates/broken/base' : lstat /home/vikuxa/Mentors-s-seminar/kubernetes_6/templates/broken/base: no such file or directory': must build at directory: not a valid directory: evalsymlink failure on '/home/vikuxa/Mentors-s-seminar/kubernetes_6/templates/broken/base' : lstat /home/vikuxa/Mentors-s-seminar/kubernetes_6/templates/broken/base: no such file or directory
+Release "calc-prod" has been upgraded. Happy Helming!
+NAME: calc-prod
+LAST DEPLOYED: Sat Dec 12 17:03:28 2026
+NAMESPACE: demo-prod
+STATUS: deployed
+REVISION: 5
+TEST SUITE: None
+calc-prod-calc-5bdb945db4-jd74f   0/1     ErrImageNeverPull   0          3s
+==> Linting broken/calc-chart
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+==> Linting calc-chart
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+Release "calc-prod" has been upgraded. Happy Helming!
+NAME: calc-prod
+LAST DEPLOYED: Sat Dec 12 17:03:32 2026
+NAMESPACE: demo-prod
+STATUS: deployed
+REVISION: 6
+TEST SUITE: None
+deployment "calc-prod-calc" successfully rolled out
+{"env":"prod","hostname":"calc-prod-calc-7d4f95bfd9-b6b2f","version":"6.1"}
+OK
+NAME: pvc-check
+LAST DEPLOYED: Sat Dec 12 17:03:34 2026
+NAMESPACE: demo-dev
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+NAME             STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+pvc-check-calc   Bound    pvc-9c07cef3-1a54-4990-a042-f6951023a196   100Mi      RWO            standard       <unset>                 0s
+release "pvc-check" uninstalled
+No resources found in demo-dev namespace.

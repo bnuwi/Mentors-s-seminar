@@ -46,3 +46,16 @@ go run ./task1_calc
 ```
 
 Программы читают ввод с клавиатуры: введите значение и нажмите Enter.
+
+### Лабораторные работы по Kubernetes
+
+В каждой папке собраны манифесты и отчёт по одной лабораторной работе. В отчётах есть команды, результаты проверок и ответы на вопросы.
+
+| № | Тема | Папка | Отчёт |
+|---|---|---|---|
+| 1 | Развёртывание приложения в Kubernetes | [`kubernetes`](kubernetes/) | [Отчёт № 1](kubernetes/templates/lab-report.md) |
+| 2 | Конфигурация и доступ | [`kubernetes_2`](kubernetes_2/) | [Отчёт № 2](kubernetes_2/templates/lab-report.md) |
+| 3 | Надёжность и ресурсы | [`kubernetes_3`](kubernetes_3/) | [Отчёт № 3](kubernetes_3/templates/lab-report.md) |
+| 4 | Хранение данных | [`kubernetes_4`](kubernetes_4/) | [Отчёт № 4](kubernetes_4/templates/lab-report.md) |
+| 5 | Сеть и безопасность | [`kubernetes_5`](kubernetes_5/) | [Отчёт № 5](kubernetes_5/templates/lab-report.md) |
+| 6 | Helm и Kustomize | [`kubernetes_6`](kubernetes_6/) | [Отчёт № 6](kubernetes_6/templates/lab-report.md) |

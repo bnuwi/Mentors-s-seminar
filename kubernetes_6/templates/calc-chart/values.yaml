@@ -1,0 +1,17 @@
+replicaCount: 1
+
+image:
+  repository: calc-app
+  tag: v6
+  pullPolicy: Never                # образы собираем локально
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 5000
+
+env: dev
+
+persistence:
+  enabled: false
+  size: 100Mi
